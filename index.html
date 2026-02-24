@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>KodNest Premium Build System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="kn-body">
+    <div class="kn-app">
+      <!-- Top Bar -->
+      <header class="kn-topbar">
+        <div class="kn-topbar__project">KodNest Premium Build System</div>
+        <div class="kn-topbar__progress" id="progressIndicator">Step 1 / 4</div>
+        <div class="kn-topbar__status">
+          <span class="kn-badge kn-badge--status" id="statusBadge">Not Started</span>
+        </div>
+      </header>
+
+      <!-- Context Header -->
+      <section class="kn-context">
+        <div class="kn-context__inner">
+          <h1 class="kn-heading-xl">Design once, build with confidence.</h1>
+          <p class="kn-context__subtext">
+            A calm, opinionated workspace for turning prompts into reliable product UI without design drift.
+          </p>
+        </div>
+      </section>
+
+      <!-- Main Layout: Primary Workspace + Secondary Panel -->
+      <main class="kn-main">
+        <section class="kn-main__primary">
+          <div class="kn-card kn-card--primary">
+            <header class="kn-card__header">
+              <h2 class="kn-heading-m">Primary workspace</h2>
+              <p class="kn-text-s kn-text-muted">
+                This is where the core interaction of each step will live.
+              </p>
+            </header>
+            <div class="kn-card__body">
+              <div class="kn-empty">
+                <h3 class="kn-heading-s">No UI configured yet</h3>
+                <p class="kn-text-s kn-text-muted">
+                  When a build step is defined, its fields, states, and flows will appear here in a consistent, calm layout.
+                </p>
+                <button class="kn-button kn-button--secondary" type="button" disabled>
+                  Primary workspace placeholder
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="kn-main__secondary">
+          <div class="kn-card kn-card--secondary">
+            <header class="kn-card__header">
+              <h2 class="kn-heading-m">Step context</h2>
+              <p class="kn-text-s kn-text-muted">
+                Keep the current build step, its intent, and a reliable prompt close at hand.
+              </p>
+            </header>
+
+            <section class="kn-section kn-section--compact">
+              <h3 class="kn-heading-s">Step explanation</h3>
+              <p class="kn-text-s">
+                Use this panel to describe what should happen in the primary workspace. Keep language neutral and specific.
+              </p>
+            </section>
+
+            <section class="kn-section">
+              <div class="kn-section__header">
+                <h3 class="kn-heading-s">Prompt for this step</h3>
+                <span class="kn-badge kn-badge--label">Prompt</span>
+              </div>
+              <div class="kn-prompt">
+                <textarea
+                  id="promptText"
+                  class="kn-input kn-input--area"
+                  rows="6"
+                  spellcheck="false"
+                >Create the UI for this step using the KodNest Premium Build System layout: top bar, context header, primary workspace, secondary panel, and proof footer. Keep the tone calm, intentional, and coherent.</textarea>
+              </div>
+            </section>
+
+            <section class="kn-section kn-section--actions">
+              <div class="kn-button-row">
+                <button class="kn-button kn-button--primary" type="button" id="copyPromptButton">
+                  Copy
+                </button>
+                <button class="kn-button kn-button--secondary" type="button">
+                  Build in Lovable
+                </button>
+              </div>
+              <div class="kn-button-row kn-button-row--stacked">
+                <button class="kn-button kn-button--secondary" type="button" id="itWorkedButton">
+                  It Worked
+                </button>
+                <button class="kn-button kn-button--secondary" type="button" id="errorButton">
+                  Error
+                </button>
+                <button class="kn-button kn-button--secondary" type="button">
+                  Add Screenshot
+                </button>
+              </div>
+              <p class="kn-text-xs kn-text-muted">
+                Use these actions to keep a quiet record of what happened at each step without breaking focus.
+              </p>
+            </section>
+
+            <section class="kn-section kn-section--compact">
+              <div id="feedbackArea" class="kn-feedback kn-feedback--empty">
+                <h3 class="kn-heading-s">No status feedback yet</h3>
+                <p class="kn-text-s kn-text-muted">
+                  Mark a step as successful or in error to record what happened. You can always revise or clear it later.
+                </p>
+              </div>
+            </section>
+          </div>
+        </aside>
+      </main>
+
+      <!-- Proof Footer -->
+      <footer class="kn-footer">
+        <div class="kn-footer__inner">
+          <div class="kn-footer__item">
+            <label class="kn-checkbox">
+              <input type="checkbox" id="proofUiBuilt" />
+              <span class="kn-checkbox__label">UI Built</span>
+            </label>
+            <input
+              type="text"
+              class="kn-input kn-input--inline"
+              placeholder="Link, note, or short proof"
+            />
+          </div>
+
+          <div class="kn-footer__item">
+            <label class="kn-checkbox">
+              <input type="checkbox" id="proofLogicWorking" />
+              <span class="kn-checkbox__label">Logic Working</span>
+            </label>
+            <input
+              type="text"
+              class="kn-input kn-input--inline"
+              placeholder="Describe how you verified behaviour"
+            />
+          </div>
+
+          <div class="kn-footer__item">
+            <label class="kn-checkbox">
+              <input type="checkbox" id="proofTestPassed" />
+              <span class="kn-checkbox__label">Test Passed</span>
+            </label>
+            <input
+              type="text"
+              class="kn-input kn-input--inline"
+              placeholder="Reference the test or run"
+            />
+          </div>
+
+          <div class="kn-footer__item">
+            <label class="kn-checkbox">
+              <input type="checkbox" id="proofDeployed" />
+              <span class="kn-checkbox__label">Deployed</span>
+            </label>
+            <input
+              type="text"
+              class="kn-input kn-input--inline"
+              placeholder="Environment or deployment link"
+            />
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
+
