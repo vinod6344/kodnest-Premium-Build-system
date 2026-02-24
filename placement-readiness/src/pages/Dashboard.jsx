@@ -1,62 +1,29 @@
-import React from 'react';
-import { ResponsiveContainer, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis } from 'recharts';
-import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/card.jsx';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  ResponsiveContainer,
+  RadarChart,
+  Radar,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis
+} from 'recharts';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent
+} from '../components/ui/card.jsx';
+import ReadinessCircle from '../components/ReadinessCircle.jsx';
+import { analyzeJobDescription, saveToHistory, loadHistory } from '../lib/analysis.js';
 
-const radarData = [
+const baseRadarData = [
   { skill: 'DSA', value: 75 },
   { skill: 'System Design', value: 60 },
   { skill: 'Communication', value: 80 },
   { skill: 'Resume', value: 85 },
   { skill: 'Aptitude', value: 70 }
 ];
-
-const readinessScore = 72;
-
-function ProgressCircle() {
-  const size = 160;
-  const strokeWidth = 10;
-  const radius = (size - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (readinessScore / 100) * circumference;
-
-  return (
-    <div className="flex flex-col items-center justify-center">
-      <svg
-        width={size}
-        height={size}
-        className="[&>*]:transition-[stroke-dashoffset] [&>*]:duration-500 [&>*]:ease-in-out"
-      >
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          stroke="rgb(30 64 175)" /* indigo-700 track */
-          strokeWidth={strokeWidth}
-          fill="none"
-          strokeLinecap="round"
-          className="opacity-30"
-        />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          stroke="hsl(245, 58%, 51%)"
-          strokeWidth={strokeWidth}
-          fill="none"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-        />
-      </svg>
-      <div className="mt-4 text-center">
-        <div className="text-3xl font-semibold text-slate-50">{readinessScore}/100</div>
-        <div className="mt-1 text-xs uppercase tracking-[0.18em] text-slate-400">
-          Readiness Score
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function ProgressBar({ value, max }) {
   const pct = Math.min(100, Math.max(0, (value / max) * 100));
@@ -96,14 +63,115 @@ function DayDots() {
 }
 
 function Dashboard() {
+  const navigate = useNavigate();
+  const [company, setCompany] = useState('');
+  const [role, setRole] = useState('');
+  const [jdText, setJdText] = useState('');
+  const [latestAnalysis, setLatestAnalysis] = useState(null);
+
+  useEffect(() => {
+    const history = loadHistory();
+    if (history.length > 0) {
+      setLatestAnalysis(history[0]);
+    }
+  }, []);
+
+  const handleAnalyze = () => {
+    if (!jdText.trim()) {
+      return;
+    }
+    const analysis = analyzeJobDescription({ company, role, jdText });
+    const saved = saveToHistory(analysis);
+    setLatestAnalysis(saved);
+    navigate(`/results?id=${saved.id}`);
+  };
+
+  const radarData = baseRadarData;
+  const score = latestAnalysis?.readinessScore ?? 72;
+
   return (
     <div className="max-w-6xl mx-auto space-y-6">
-      <div className="flex items-baseline justify-between">
-        <h2 className="text-xl font-semibold text-slate-50">Overall Dashboard</h2>
-        <p className="text-xs text-slate-400">
-          Snapshot of your readiness, goals, and upcoming assessments.
-        </p>
+      <div className="grid gap-4 md:grid-cols-[2fr,3fr]">
+        <div>
+          <h2 className="text-xl font-semibold text-slate-50">
+            JD-based Readiness Analysis
+          </h2>
+          <p className="mt-1 text-xs text-slate-400 max-w-xl">
+            Paste a job description with company and role to generate skills,
+            checklists, and a 7-day plan. Analysis runs fully in your browser.
+          </p>
+        </div>
+        <div className="flex items-end justify-end text-xs text-slate-400">
+          {latestAnalysis ? (
+            <span>
+              Last analyzed:{' '}
+              <span className="text-slate-200">
+                {latestAnalysis.company || 'Unknown company'}
+              </span>{' '}
+              &middot; score {latestAnalysis.readinessScore}/100
+            </span>
+          ) : (
+            <span>No analyses saved yet.</span>
+          )}
+        </div>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Analyze a Job Description</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1">
+                  Company
+                </label>
+                <input
+                  className="w-full h-9 rounded-md bg-slate-900 border border-slate-800 px-3 text-xs text-slate-100 focus:outline-none focus:border-primary"
+                  value={company}
+                  onChange={(e) => setCompany(e.target.value)}
+                  placeholder="e.g., Acme Corp"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1">
+                  Role
+                </label>
+                <input
+                  className="w-full h-9 rounded-md bg-slate-900 border border-slate-800 px-3 text-xs text-slate-100 focus:outline-none focus:border-primary"
+                  value={role}
+                  onChange={(e) => setRole(e.target.value)}
+                  placeholder="e.g., SDE-1, Frontend Engineer"
+                />
+              </div>
+            </div>
+            <div className="space-y-3 md:col-span-1">
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1">
+                  Job Description
+                </label>
+                <textarea
+                  className="w-full min-h-[120px] rounded-md bg-slate-900 border border-slate-800 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-primary"
+                  value={jdText}
+                  onChange={(e) => setJdText(e.target.value)}
+                  placeholder="Paste the role description here. No data leaves your browser."
+                />
+              </div>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={handleAnalyze}
+                  className="inline-flex items-center justify-center px-5 py-2 rounded-md text-xs font-medium bg-primary text-white hover:bg-primary/90 transition-colors disabled:opacity-60"
+                  disabled={!jdText.trim()}
+                >
+                  Analyze JD
+                </button>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       <div className="grid gap-6 md:grid-cols-2">
         {/* Overall Readiness */}
@@ -112,7 +180,7 @@ function Dashboard() {
             <CardTitle>Overall Readiness</CardTitle>
           </CardHeader>
           <CardContent>
-            <ProgressCircle />
+            <ReadinessCircle score={score} />
           </CardContent>
         </Card>
 

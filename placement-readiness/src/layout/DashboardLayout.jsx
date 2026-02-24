@@ -3,15 +3,15 @@ import { NavLink, Outlet } from 'react-router-dom';
 import {
   LayoutDashboard,
   Code2,
-  ClipboardList,
   BookOpen,
-  UserCircle
+  UserCircle,
+  History
 } from 'lucide-react';
 
 const navItems = [
   { to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/app/practice', label: 'Practice', icon: Code2 },
-  { to: '/app/assessments', label: 'Assessments', icon: ClipboardList },
+  { to: '/app/assessments', label: 'History', icon: History },
   { to: '/app/resources', label: 'Resources', icon: BookOpen },
   { to: '/app/profile', label: 'Profile', icon: UserCircle }
 ];
