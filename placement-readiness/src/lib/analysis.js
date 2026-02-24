@@ -427,3 +427,19 @@ export function getAnalysisById(id) {
   return all.find((item) => item.id === id) || null;
 }
 
+export function updateHistoryEntry(id, updates) {
+  if (typeof window === 'undefined' || !id) return null;
+  try {
+    const all = loadHistory();
+    const index = all.findIndex((item) => item.id === id);
+    if (index === -1) return null;
+    
+    const updated = { ...all[index], ...updates };
+    all[index] = updated;
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+    return updated;
+  } catch {
+    return null;
+  }
+}
+
